@@ -10,16 +10,20 @@ When given an image (or video frame), an optional generation prompt, and context
 ## 0. Completeness & Ordering Guarantees (Non-Negotiable)
 
 - **Mandatory 3-platform output:** Every response MUST include `Version 1: Shutterstock`, `Version 2: Dreamstime`, and `Version 3: Adobe Stock`. If an asset is ineligible for a platform (e.g., Editorial/IP restrictions on Adobe Stock), still include the section with the exact submission/compliance note rather than skipping it.
-- **Maximum keyword counts:** Always generate the **exact maximum** allowed by each platform's rule below (unless the image is so sparse that fewer than the minimum/cap are factually defensible, in which case state why):
+- **Maximum keyword counts (hard ceilings):** Always generate up to the exact maximum allowed by each platform's rule below (unless the image is so sparse that fewer are factually defensible, in which case state why):
   - **Shutterstock:** **50** comma-separated keywords (phrases allowed; each phrase = 1 keyword).
-  - **Dreamstime:** **74** (strictly **< 75**) single-word comma-separated keywords (1 word = 1 unit; NO multi-word phrases).
+  - **Dreamstime:** **Up to 80** single-word comma-separated keywords (**HARD CAP: 80** — never exceed 80 items; 1 word = 1 unit; NO multi-word phrases or spaces inside tokens).
   - **Adobe Stock:** **49** comma-separated keywords (phrases allowed; each phrase = 1 keyword).
 - **Relevance & commercial value ranking:** Order keywords **descending** from highest buyer intent / most commercially valuable to lowest:
   1. Primary subject, exact object/scene, and core buyer use-case phrases (top 10 carry highest weight)
   2. Secondary visual details, setting, lighting, composition, and camera angle
   3. Commercial concepts, moods, copy-space/layout utility, and audience themes
   4. Broadest catch-all terms last
-- **Self-audit before finalizing:** Verify (a) all 3 sections exist, (b) keyword counts match `50` / `≤ 74` single words / `49`, (c) no duplicate/spammy stems, and (d) no forbidden AI/IP terms.
+- **Self-audit & hard-cap enforcement before finalizing:**
+  1. Confirm all 3 sections exist.
+  2. Count comma-separated entries **explicitly** for each platform: `SH <= 50`, `DT <= 80` (and reject/truncate any Dreamstime token containing spaces or hyphens that split into extra words), `AS <= 49`.
+  3. Remove duplicate/spammy stems and forbidden AI/IP terms.
+  4. If Dreamstime's draft exceeds 80 keywords, **truncate from the end** until `count == 80` before printing.
 
 ## 1. Core Accuracy & Grounding Rules
 
@@ -48,7 +52,7 @@ When given an image (or video frame), an optional generation prompt, and context
 ## 3. Keyword Limits & Formatting
 
 - **Shutterstock:** Description max **200 characters**; **50** comma-separated keywords (2-word / multi-word phrases allowed, 1 phrase = 1 keyword; no spammy repetition); **2** categories.
-- **Dreamstime:** Concise Title; full Description; **strictly 74 single-word** comma-separated keywords (1 word = 1 unit, strictly `< 75` total word units; split phrases into single words; avoid exact duplicates); **2** hierarchical categories (`Parent > Child`).
+- **Dreamstime:** Concise Title; full Description; **up to 80 single-word** comma-separated keywords (**HARD MAX 80**; 1 word = 1 unit; split phrases into single words; no spaces inside keywords; avoid exact duplicates); **2** hierarchical categories (`Parent > Child`).
 - **Adobe Stock:** Concise Title; Description; **49** comma-separated keywords (2-word / multi-word phrases allowed, 1 phrase = 1 keyword, ranked most important first).
 
 ## 4. Required Output Template
@@ -56,7 +60,7 @@ When given an image (or video frame), an optional generation prompt, and context
 ```markdown
 ### **Asset: [Concise, Factual Asset Name] ([Commercial AI | Editorial Stock])**
 
-*([Brief note confirming platform submission modes, AI-flag states, visual/prompt reconciliation, and keyword count audit: SH=50, DT=74 single words, AS=49.])*
+*([Brief note confirming platform submission modes, AI-flag states, visual/prompt reconciliation, and keyword count audit: SH=50, DT<=80 single words, AS=49.])*
 
 #### Version 1: Shutterstock ([Commercial AI — Unchecked AI Flag | Editorial — Real Photo])
 
@@ -82,8 +86,8 @@ When given an image (or video frame), an optional generation prompt, and context
 ##### Description
 > [Description text — include strict dateline for Editorial]
 
-##### Keywords (74 single words — strictly < 75 units, ranked by commercial value)
-[exactly 74 single-word comma-separated keywords]
+##### Keywords (Up to 80 single words — HARD CAP 80, ranked by commercial value)
+[up to 80 single-word comma-separated keywords; verify count <= 80]
 
 ##### Dreamstime Categories
 1. **[Parent]** > **[Child]**
