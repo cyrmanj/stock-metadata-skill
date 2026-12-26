@@ -32,10 +32,13 @@ When given an image (or video frame), an optional generation prompt, and context
 
 ## 3. Exact Keyword Counts & Formatting (Upper Limit Required)
 
-**DO NOT stop short of the maximum.** Always hit the exact upper limit below—no buffers, no stopping at 47 or 75:
+**DO NOT guess or eyeball keyword counts.** LLMs miscount long comma-separated paragraphs. Before outputting the final comma-separated keyword block for any platform, **MUST** verify the exact count using one of these methods:
+* **If code execution/Python is available:** Run a quick script to split by comma, strip whitespace, deduplicate, and confirm `len(keywords) == target` (and zero spaces inside Dreamstime tags).
+* **If no code tool is available:** Draft internally in exact rows of 10 (e.g., 8 rows of 10 = 80; 5 rows of 10 = 50; 4 rows of 10 + 1 row of 9 = 49) and verify each row count before joining them into the final paste-ready comma-separated block.
 
-* **Shutterstock:** Description max **200 characters** (concise standard); **EXACTLY 50** comma-separated keywords (single words or short phrases allowed); **2** categories.
-* **Dreamstime:** Concise Title (max 130 chars advised); full Description; **EXACTLY 80 SINGLE-WORD keywords ONLY** (strictly **NO multi-word / composite phrases**, because Dreamstime splits phrases into individual words and counts them toward the 80-word cap). No duplicates, no spaces inside any keyword, comma-separated. Up to **3** hierarchical categories (`Parent > Child`). **Verify there are exactly 80 unique single words before outputting.**
+### Exact Platform Limits
+* **Shutterstock:** Description max **200 characters**; **EXACTLY 50** comma-separated keywords (single words or short phrases allowed); **2** categories.
+* **Dreamstime:** Concise Title (max 130 chars advised); full Description; **EXACTLY 80 SINGLE-WORD keywords ONLY** (strictly **NO multi-word / composite phrases**, no spaces inside any tag, no duplicates). Up to **3** hierarchical categories (`Parent > Child`).
 * **Adobe Stock:** Concise Title (under 70 chars); Description; **EXACTLY 49** comma-separated keywords (single words or short phrases allowed; put the 10 strongest terms first).
 
 ## 4. Required Output Template
